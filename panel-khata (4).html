@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5, user-scalable=yes">
+<title>প্যানেল খাতা</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Bangla:ital@0;1&family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.47.0/iconfont/tabler-icons.min.css">
+<style>
+:root{
+  --ink:#1f2a24;
+  --ink-soft:#3d4a40;
+  --paper:#f3ede0;
+  --paper-raised:#fbf8f0;
+  --paper-line:#d9cfb8;
+  --brass:#a8762c;
+  --brass-deep:#7a5419;
+  --moss:#3f6b4f;
+  --moss-deep:#28442f;
+  --rust:#a8442c;
+  --rust-deep:#7a2e1c;
+  --shadow:0 1px 0 rgba(31,42,36,0.06);
+  --radius:10px;
+}
+[data-theme="night"]{
+  --ink:#ece6d6;
+  --ink-soft:#bdb59f;
+  --paper:#171d18;
+  --paper-raised:#1f2620;
+  --paper-line:#343f34;
+  --brass:#d4a753;
+  --brass-deep:#e8c47e;
+  --moss:#7fb393;
+  --moss-deep:#9bcaad;
+  --rust:#e3795c;
+  --rust-deep:#f0997e;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--paper);
+  background-image:
+    linear-gradient(var(--paper-line) 1px, transparent 1px);
+  background-size: 100% 38px;
+  background-attachment:local;
+  color:var(--ink);
+  font-family:'Hind Siliguri','JetBrains Mono',sans-serif;
+  min-height:100vh;
+  transition:background-color .3s ease, color .3s ease;
+}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 90px;}
+
+.titlebar{display:flex;align-items:center;justify-content:space-between;padding:10px 2px 6px;}
+.live-clock{display:flex;align-items:center;justify-content:center;gap:7px;padding:7px 0 18px;font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--ink-soft);border-bottom:1px dashed var(--paper-line);margin-bottom:16px;}
+.live-clock i{font-size:14px;color:var(--brass);}
+.live-clock .lc-date{color:var(--ink);font-weight:500;}
+.live-clock .lc-sep{opacity:.4;}
+.brand{display:flex;align-items:center;gap:10px;}
+.brand-mark{
+  width:38px;height:38px;border-radius:9px;
+  background:var(--moss);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Tiro Bangla',serif;font-size:19px;color:var(--paper-raised);
+  flex-shrink:0;
+}
+.brand h1{font-family:'Tiro Bangla',serif;font-size:21px;font-weight:400;margin:0;letter-spacing:.2px;}
+.brand p{margin:0;font-size:11.5px;color:var(--ink-soft);letter-spacing:.4px;}
+.icon-btn{
+  width:38px;height:38px;border-radius:9px;border:1px solid var(--paper-line);
+  background:var(--paper-raised);color:var(--ink);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  font-size:17px;transition:transform .12s ease, background .2s;
+}
+.icon-btn:active{transform:scale(.93);}
+
+/* month switcher - ledger tab style */
+.month-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:10px;}
+.month-nav{
+  display:flex;align-items:center;gap:2px;flex:1;
+  background:var(--paper-raised);border:1px solid var(--paper-line);
+  border-radius:999px;padding:5px;
+  box-shadow:var(--shadow);
+}
+.month-nav button{
+  width:38px;height:38px;border:none;background:transparent;color:var(--moss-deep);
+  border-radius:50%;cursor:pointer;font-size:19px;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;transition:background .15s, transform .1s;
+}
+.month-nav button:active{background:var(--paper-line);transform:scale(.92);}
+.month-label{font-family:'Tiro Bangla',serif;font-size:16.5px;flex:1;text-align:center;}
+
+/* tabs */
+.tabs{display:flex;gap:4px;background:var(--paper-raised);border:1px solid var(--paper-line);border-radius:11px;padding:4px;margin-bottom:18px;box-shadow:var(--shadow);}
+.tab{flex:1;text-align:center;padding:9px 0;font-size:13.5px;border-radius:8px;cursor:pointer;color:var(--ink-soft);user-select:none;transition:background .15s,color .15s;}
+.tab.active{background:var(--moss);color:#fff;font-weight:500;}
+
+/* summary strip */
+.summary-strip{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:18px;}
+.sum-card{
+  background:var(--paper-raised);border:1px solid var(--paper-line);border-radius:var(--radius);
+  padding:13px 14px;box-shadow:var(--shadow);
+}
+.sum-card .label{font-size:11px;color:var(--ink-soft);letter-spacing:.3px;margin-bottom:4px;}
+.sum-card .value{font-family:'JetBrains Mono',monospace;font-size:19px;font-weight:700;}
+.sum-card.accent .value{color:var(--moss-deep);}
+
+/* search */
+.search-box{display:flex;align-items:center;gap:8px;background:var(--paper-raised);border:1px solid var(--paper-line);border-radius:999px;padding:8px 14px;margin-bottom:14px;}
+.search-box i{color:var(--ink-soft);font-size:16px;}
+.search-box input{border:none;background:transparent;outline:none;flex:1;font-family:inherit;font-size:14px;color:var(--ink);}
+.search-box input::placeholder{color:var(--ink-soft);}
+
+/* entry date control */
+.date-row{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+.date-row label{font-size:12.5px;color:var(--ink-soft);white-space:nowrap;}
+.date-pill{
+  flex:1;display:flex;align-items:center;gap:8px;
+  background:var(--paper-raised);border:1px solid var(--paper-line);border-radius:999px;
+  padding:9px 14px;
+}
+.date-pill i{color:var(--brass);font-size:16px;}
+.date-pill input[type=date]{border:none;background:transparent;outline:none;font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--ink);flex:1;}
+.quick-today{
+  border:1px solid var(--paper-line);background:var(--paper-raised);color:var(--brass-deep);
+  border-radius:999px;padding:8px 13px;font-size:12.5px;cursor:pointer;white-space:nowrap;
+}
+
+/* person ledger card */
+.entry-card{
+  background:var(--paper-raised);border:1px solid var(--paper-line);border-radius:var(--radius);
+  padding:14px 15px;margin-bottom:11px;box-shadow:var(--shadow);position:relative;overflow:hidden;
+}
+.entry-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent,var(--moss));}
+.entry-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;}
+.entry-id{display:flex;align-items:center;gap:10px;}
+.avatar{
+  width:34px;height:34px;border-radius:9px;background:var(--accent-soft, var(--moss));
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#fff;flex-shrink:0;
+}
+.entry-name{font-weight:600;font-size:14.5px;}
+.entry-panel{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--ink-soft);}
+.entry-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.field label{display:block;font-size:10.5px;color:var(--ink-soft);margin-bottom:4px;letter-spacing:.3px;}
+.field input{
+  width:100%;border:1px solid var(--paper-line);background:var(--paper);
+  border-radius:7px;padding:8px 10px;font-family:'JetBrains Mono',monospace;font-size:14.5px;color:var(--ink);
+  outline:none;transition:border-color .15s;
+}
+.field input:focus{border-color:var(--moss);}
+
+.extra-card{
+  background:var(--paper-raised);border:1px solid var(--paper-line);border-radius:var(--radius);
+  padding:12px 14px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.extra-card .name{font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px;}
+.extra-card .name i{color:var(--brass);font-size:16px;}
+.extra-card input{
+  width:122px;text-align:right;border:1px solid var(--paper-line);background:var(--paper);
+  border-radius:7px;padding:8px 10px;font-family:'JetBrains Mono',monospace;font-size:14.5px;color:var(--ink);outline:none;
+}
+
+.section-label{font-size:11.5px;color:var(--ink-soft);letter-spacing:.4px;margin:18px 0 8px 2px;text-transform:uppercase;}
+
+.manage-btn{
+  width:100%;margin-top:6px;padding:12px 0;border-radius:var(--radius);
+  background:var(--paper-raised);border:1px dashed var(--paper-line);color:var(--ink-soft);
+  font-size:13.5px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;
+}
+
+/* table view */
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--paper-line);border-radius:var(--radius);background:var(--paper-raised);}
+table{border-collapse:collapse;font-size:12px;width:100%;}
+thead th{background:var(--paper);font-weight:600;white-space:nowrap;padding:9px 10px;border-bottom:1px solid var(--paper-line);position:sticky;top:0;}
+thead tr.sub th{font-weight:400;color:var(--ink-soft);font-size:10.5px;padding:0 10px 7px;border-bottom:1px solid var(--paper-line);}
+tbody td{padding:8px 10px;border-bottom:1px solid var(--paper-line);font-family:'JetBrains Mono',monospace;white-space:nowrap;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:hover{background:var(--paper);}
+.col-date{position:sticky;left:0;background:var(--paper-raised);font-family:'Hind Siliguri',sans-serif;font-weight:500;z-index:1;}
+.col-amt{text-align:right;border-left:1px solid var(--paper-line);}
+.col-ip{text-align:right;color:var(--ink-soft);}
+tfoot td{background:var(--paper);font-weight:700;border-top:2px solid var(--paper-line);}
+.row-clickable{cursor:pointer;}
+
+.empty-state{text-align:center;padding:48px 20px;color:var(--ink-soft);}
+.empty-state i{font-size:34px;display:block;margin-bottom:10px;opacity:.5;}
+.empty-state p{font-size:13.5px;margin:0;}
+
+/* person summary cards (manage/table view) */
+.person-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;}
+.psum-card{background:var(--paper-raised);border:1px solid var(--paper-line);border-radius:var(--radius);padding:12px 13px;}
+.psum-card .pname{font-size:12.5px;font-weight:600;margin-bottom:3px;display:flex;align-items:center;gap:6px;}
+.psum-card .dot{width:8px;height:8px;border-radius:50%;background:var(--accent,var(--moss));flex-shrink:0;}
+.psum-card .pval{font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:700;}
+.psum-card .pip{font-size:10.5px;color:var(--ink-soft);margin-top:2px;}
+
+/* manage view */
+.manage-row{display:flex;align-items:center;gap:8px;margin-bottom:9px;}
+.manage-row input{
+  border:1px solid var(--paper-line);background:var(--paper-raised);border-radius:7px;
+  padding:9px 11px;font-family:inherit;font-size:13.5px;color:var(--ink);outline:none;
+}
+.manage-row input:focus{border-color:var(--moss);}
+.color-dot-pick{display:flex;gap:5px;}
+.color-dot{width:20px;height:20px;border-radius:50%;cursor:pointer;border:2px solid transparent;flex-shrink:0;}
+.color-dot.sel{border-color:var(--ink);}
+.del-btn{width:36px;height:36px;flex-shrink:0;border-radius:7px;border:1px solid var(--paper-line);background:var(--paper-raised);color:var(--rust);display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.add-btn{
+  width:100%;padding:11px 0;border-radius:var(--radius);border:1px solid var(--paper-line);
+  background:var(--paper-raised);color:var(--moss-deep);font-size:13.5px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:20px;font-weight:500;
+}
+.export-btn{
+  width:100%;padding:11px 0;border-radius:var(--radius);border:1px solid var(--brass);
+  background:transparent;color:var(--brass-deep);font-size:13.5px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;font-weight:500;
+}
+.export-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.pdf-btn{
+  width:100%;padding:11px 0;border-radius:var(--radius);border:1px solid var(--rust);
+  background:transparent;color:var(--rust-deep);font-size:13.5px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;font-weight:500;
+}
+
+/* day detail modal */
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(20,24,18,0.45);
+  display:flex;align-items:flex-end;justify-content:center;z-index:50;
+  animation:fadeIn .15s ease;
+}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal-sheet{
+  width:100%;max-width:760px;max-height:82vh;overflow-y:auto;
+  background:var(--paper);border-radius:18px 18px 0 0;
+  padding:18px 18px calc(18px + env(safe-area-inset-bottom));
+  animation:slideUp .2s ease;
+  border-top:1px solid var(--paper-line);
+}
+@keyframes slideUp{from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-handle{width:36px;height:4px;background:var(--paper-line);border-radius:99px;margin:0 auto 14px;}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.modal-head h3{font-family:'Tiro Bangla',serif;font-weight:400;font-size:18px;margin:0;}
+
+.toast{
+  position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
+  background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:999px;
+  font-size:13px;z-index:60;opacity:0;transition:opacity .25s, transform .25s;pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(-6px);}
+
+::placeholder{color:var(--ink-soft);opacity:.6;}
+input[type=date]::-webkit-calendar-picker-indicator{filter:var(--date-icon-filter,none);cursor:pointer;}
+[data-theme="night"] input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);}
+
+@media (max-width:380px){
+  .brand p{display:none;}
+  .sum-card .value{font-size:16px;}
+}
+
+#pdf-render-area{
+  position:fixed;left:-9999px;top:0;width:780px;background:#fbf8f0;color:#1f2a24;
+  font-family:'Hind Siliguri',sans-serif;padding:28px;
+}
+#pdf-render-area h2{font-family:'Tiro Bangla',serif;font-weight:400;font-size:22px;margin:0 0 4px;}
+#pdf-render-area .pdf-sub{font-size:12px;color:#3d4a40;margin-bottom:18px;}
+#pdf-render-area table{border-collapse:collapse;width:100%;font-size:11px;}
+#pdf-render-area th,#pdf-render-area td{border:1px solid #d9cfb8;padding:6px 8px;font-family:'JetBrains Mono',monospace;white-space:nowrap;}
+#pdf-render-area th{background:#f3ede0;font-family:'Hind Siliguri',sans-serif;font-weight:600;}
+#pdf-render-area td.name-col,#pdf-render-area th.name-col{font-family:'Hind Siliguri',sans-serif;text-align:left;}
+#pdf-render-area td.amt-col{text-align:right;}
+#pdf-render-area tfoot td{background:#f3ede0;font-weight:700;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div id="toast" class="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(function(){
+"use strict";
+
+var BN_MONTHS=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+var BN_DIGITS=['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+var COLORS=[
+  {key:'moss',hex:'#3f6b4f'},
+  {key:'brass',hex:'#a8762c'},
+  {key:'rust',hex:'#a8442c'},
+  {key:'plum',hex:'#6b4a8a'},
+  {key:'teal',hex:'#1f7a72'},
+  {key:'slate',hex:'#475569'}
+];
+
+function toBn(n){
+  return String(n).replace(/[0-9]/g,function(d){return BN_DIGITS[d];});
+}
+function monthKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
+function todayISO(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function fmtDateBn(dateStr){
+  var p=dateStr.split('-');var y=p[0],m=p[1],d=p[2];
+  return toBn(d)+'/'+toBn(m)+'/'+toBn(y);
+}
+function weekdayBn(dateStr){
+  var days=['রবি','সোম','মঙ্গল','বুধ','বৃহস্পতি','শুক্র','শনি'];
+  var dt=new Date(dateStr+'T00:00:00');
+  return days[dt.getDay()];
+}
+function uid(){return 'id'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function num(v){var n=parseFloat(v);return isNaN(n)?0:n;}
+function fmtNum(n){return toBn(Math.round(num(n)).toLocaleString('en-US'));}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
+var STORAGE_KEY='panel-khata-v1';
+
+var state={months:{},currentMonth:monthKey(new Date()),theme:'day',loaded:false};
+var ui={view:'entry',entryDate:todayISO(),search:'',detailDate:null,confirmId:null};
+
+function blankMonth(){
+  return {
+    people:[
+      {id:uid(),name:'Jamit',panelId:'3001588',color:'moss'},
+      {id:uid(),name:'Josim',panelId:'3001644',color:'brass'},
+      {id:uid(),name:'Hafiz',panelId:'3002135',color:'rust'}
+    ],
+    extras:[{id:uid(),name:'Bkash',icon:'ti-wallet'}],
+    entries:{}
+  };
+}
+
+function loadState(){
+  try{
+    var raw=localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      var parsed=JSON.parse(raw);
+      state.months=parsed.months||{};
+      state.theme=parsed.theme||'day';
+    }
+  }catch(e){}
+  if(!state.months[state.currentMonth]) state.months[state.currentMonth]=blankMonth();
+  state.loaded=true;
+  document.body.setAttribute('data-theme',state.theme==='night'?'night':'');
+  render();
+}
+function saveState(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify({months:state.months, theme:state.theme})); }
+  catch(e){ console.error('save failed',e); }
+}
+function getMonth(){
+  if(!state.months[state.currentMonth]) state.months[state.currentMonth]=blankMonth();
+  return state.months[state.currentMonth];
+}
+function colorHex(key){var c=COLORS.find(function(c){return c.key===key;});return c?c.hex:COLORS[0].hex;}
+
+function showToast(msg){
+  var t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t=setTimeout(function(){t.classList.remove('show');},1700);
+}
+
+function switchMonth(delta){
+  var parts=state.currentMonth.split('-').map(Number);
+  var d=new Date(parts[0],parts[1]-1+delta,1);
+  state.currentMonth=monthKey(d);
+  if(!state.months[state.currentMonth]) state.months[state.currentMonth]=blankMonth();
+  render();
+}
+function monthLabel(key){
+  var p=key.split('-').map(Number);
+  return BN_MONTHS[p[1]-1]+' '+toBn(p[0]);
+}
+
+function monthTotals(month){
+  var totals={};
+  month.people.forEach(function(p){totals[p.id]=0;});
+  month.extras.forEach(function(ex){totals[ex.id]=0;});
+  var dates=Object.keys(month.entries);
+  dates.forEach(function(d){
+    var day=month.entries[d];
+    month.people.forEach(function(p){ if(day[p.id]) totals[p.id]+=num(day[p.id].amt); });
+    month.extras.forEach(function(ex){ if(day[ex.id]!==undefined) totals[ex.id]+=num(day[ex.id]); });
+  });
+  return totals;
+}
+
+function grandTotal(month){
+  var totals=monthTotals(month);
+  return month.people.reduce(function(s,p){return s+totals[p.id];},0);
+}
+
+function entryCountForDate(month,dateStr){
+  var day=month.entries[dateStr];
+  if(!day) return 0;
+  var c=0;
+  Object.keys(day).forEach(function(k){
+    var v=day[k];
+    if(v && typeof v==='object'){ if(v.amt!==undefined && v.amt!=='') c++; }
+    else if(v!==undefined && v!=='') c++;
+  });
+  return c;
+}
+
+/* ---------------- VIEWS ---------------- */
+
+function renderHeader(){
+  return ''+
+  '<div class="titlebar">'+
+    '<div class="brand">'+
+      '<div class="brand-mark">প</div>'+
+      '<div><h1>প্যানেল খাতা</h1><p>দৈনিক হিসাব-নিকাশ</p></div>'+
+    '</div>'+
+    '<button class="icon-btn" id="theme-toggle" aria-label="থিম পাল্টান"><i class="ti '+(state.theme==='night'?'ti-sun':'ti-moon')+'"></i></button>'+
+  '</div>'+
+  '<div class="live-clock" id="live-clock"><i class="ti ti-clock"></i><span class="lc-date" id="lc-date-text">'+'</span><span class="lc-sep">•</span><span id="lc-time-text"></span></div>';
+}
+
+function renderMonthNav(){
+  return ''+
+  '<div class="month-row">'+
+    '<div class="month-nav">'+
+      '<button id="prev-month" aria-label="আগের মাসে যান"><i class="ti ti-chevron-left"></i></button>'+
+      '<div class="month-label">'+monthLabel(state.currentMonth)+'</div>'+
+      '<button id="next-month" aria-label="পরের মাসে যান"><i class="ti ti-chevron-right"></i></button>'+
+    '</div>'+
+    '<button class="icon-btn" id="export-pdf-top" aria-label="PDF ডাউনলোড করুন"><i class="ti ti-file-type-pdf"></i></button>'+
+  '</div>';
+}
+
+function renderTabs(){
+  var tabs=[['entry','এন্ট্রি'],['table','খাতা'],['manage','পরিচালনা']];
+  return '<div class="tabs">'+tabs.map(function(t){
+    var active=ui.view===t[0];
+    return '<div class="tab'+(active?' active':'')+'" data-view="'+t[0]+'">'+t[1]+'</div>';
+  }).join('')+'</div>';
+}
+
+function renderSummaryStrip(){
+  var month=getMonth();
+  var gt=grandTotal(month);
+  var dates=Object.keys(month.entries).filter(function(d){return entryCountForDate(month,d)>0;});
+  return ''+
+  '<div class="summary-strip">'+
+    '<div class="sum-card accent"><div class="label">এই মাসের সর্বমোট</div><div class="value">৳'+fmtNum(gt)+'</div></div>'+
+    '<div class="sum-card"><div class="label">এন্ট্রি হয়েছে</div><div class="value">'+toBn(dates.length)+' দিন</div></div>'+
+  '</div>';
+}
+
+function renderEntryView(){
+  var month=getMonth();
+  var dateStr=ui.entryDate;
+  var dayEntries=month.entries[dateStr]||{};
+  var html='';
+
+  html+='<div class="date-row">'+
+    '<div class="date-pill"><i class="ti ti-calendar-event"></i><input type="date" id="entry-date" value="'+dateStr+'"/></div>'+
+    '<button class="quick-today" id="goto-today">আজ</button>'+
+  '</div>';
+
+  if(month.people.length===0 && month.extras.length===0){
+    html+=emptyState('ti-users','এখনো কেউ যোগ করা হয়নি','পরিচালনা ট্যাব থেকে মানুষ যোগ করুন');
+    return html;
+  }
+
+  var filteredPeople=month.people.filter(function(p){
+    if(!ui.search) return true;
+    return p.name.toLowerCase().indexOf(ui.search.toLowerCase())>-1;
+  });
+
+  filteredPeople.forEach(function(p){
+    var e=dayEntries[p.id]||{};
+    var hex=colorHex(p.color);
+    html+='<div class="entry-card" style="--accent:'+hex+'">'+
+      '<div class="entry-head">'+
+        '<div class="entry-id">'+
+          '<div class="avatar" style="background:'+hex+'">'+escapeHtml(p.name.slice(0,2).toUpperCase())+'</div>'+
+          '<div><div class="entry-name">'+escapeHtml(p.name)+'</div>'+(p.panelId?'<div class="entry-panel">আইডি '+escapeHtml(p.panelId)+'</div>':'')+'</div>'+
+        '</div>'+
+      '</div>'+
+      '<div class="entry-fields">'+
+        '<div class="field"><label>টাকা</label><input type="number" inputmode="decimal" data-person="'+p.id+'" data-field="amt" value="'+(e.amt!==undefined?e.amt:'')+'" placeholder="০"/></div>'+
+        '<div class="field"><label>ip</label><input type="number" inputmode="decimal" data-person="'+p.id+'" data-field="ip" value="'+(e.ip!==undefined?e.ip:'')+'" placeholder="০"/></div>'+
+      '</div>'+
+    '</div>';
+  });
+
+  if(month.extras.length>0 && !ui.search){
+    html+='<div class="section-label">অন্যান্য</div>';
+    month.extras.forEach(function(ex){
+      var v=dayEntries[ex.id];
+      html+='<div class="extra-card">'+
+        '<div class="name"><i class="ti '+(ex.icon||'ti-coin')+'"></i>'+escapeHtml(ex.name)+'</div>'+
+        '<input type="number" inputmode="decimal" data-extra="'+ex.id+'" value="'+(v!==undefined?v:'')+'" placeholder="০"/>'+
+      '</div>';
+    });
+  }
+
+  html+='<button class="manage-btn" id="manage-btn"><i class="ti ti-settings"></i>মানুষ ও কলাম পরিচালনা করুন</button>';
+  return html;
+}
+
+function renderPersonSummary(){
+  var month=getMonth();
+  var totals=monthTotals(month);
+  if(month.people.length===0) return '';
+  var html='<div class="person-summary">';
+  month.people.forEach(function(p){
+    var hex=colorHex(p.color);
+    html+='<div class="psum-card" style="--accent:'+hex+'">'+
+      '<div class="pname"><span class="dot" style="background:'+hex+'"></span>'+escapeHtml(p.name)+'</div>'+
+      '<div class="pval">৳'+fmtNum(totals[p.id])+'</div>'+
+    '</div>';
+  });
+  month.extras.forEach(function(ex){
+    html+='<div class="psum-card" style="--accent:var(--brass)">'+
+      '<div class="pname"><span class="dot" style="background:var(--brass)"></span>'+escapeHtml(ex.name)+'</div>'+
+      '<div class="pval">৳'+fmtNum(totals[ex.id])+'</div>'+
+    '</div>';
+  });
+  html+='</div>';
+  return html;
+}
+
+function renderTableView(){
+  var month=getMonth();
+  var dates=Object.keys(month.entries).filter(function(d){return entryCountForDate(month,d)>0;}).sort();
+  var html='';
+
+  html+=renderPersonSummary();
+
+  if(dates.length===0){
+    html+=emptyState('ti-notebook','এই মাসে এখনো এন্ট্রি নেই','এন্ট্রি ট্যাব থেকে শুরু করুন');
+    return html;
+  }
+
+  var totals=monthTotals(month);
+
+  html+='<div class="table-wrap"><table><thead>';
+  html+='<tr><th class="col-date">তারিখ</th>';
+  month.people.forEach(function(p){ html+='<th colspan="2" style="text-align:center;border-left:1px solid var(--paper-line);">'+escapeHtml(p.name)+'</th>'; });
+  month.extras.forEach(function(ex){ html+='<th style="text-align:center;border-left:1px solid var(--paper-line);">'+escapeHtml(ex.name)+'</th>'; });
+  html+='</tr><tr class="sub"><th></th>';
+  month.people.forEach(function(){ html+='<th style="border-left:1px solid var(--paper-line);">টাকা</th><th>ip</th>'; });
+  month.extras.forEach(function(){ html+='<th style="border-left:1px solid var(--paper-line);"></th>'; });
+  html+='</tr></thead><tbody>';
+
+  dates.forEach(function(d){
+    var day=month.entries[d];
+    html+='<tr class="row-clickable" data-detail-date="'+d+'"><td class="col-date">'+fmtDateBn(d)+'</td>';
+    month.people.forEach(function(p){
+      var e=day[p.id]||{};
+      html+='<td class="col-amt">'+(e.amt!==undefined && e.amt!==''?fmtNum(e.amt):'—')+'</td>'+
+            '<td class="col-ip">'+(e.ip!==undefined && e.ip!==''?fmtNum(e.ip):'')+'</td>';
+    });
+    month.extras.forEach(function(ex){
+      var v=day[ex.id];
+      html+='<td class="col-amt">'+(v!==undefined && v!==''?fmtNum(v):'—')+'</td>';
+    });
+    html+='</tr>';
+  });
+
+  html+='</tbody><tfoot><tr><td class="col-date">মোট</td>';
+  month.people.forEach(function(p){ html+='<td colspan="2" class="col-amt">'+fmtNum(totals[p.id])+'</td>'; });
+  month.extras.forEach(function(ex){ html+='<td class="col-amt">'+fmtNum(totals[ex.id])+'</td>'; });
+  html+='</tr></tfoot></table></div>';
+
+  html+='<div class="export-row" style="margin-top:14px;">'+
+    '<button class="pdf-btn" id="export-pdf-bottom"><i class="ti ti-file-type-pdf"></i>PDF ডাউনলোড</button>'+
+    '<button class="export-btn" id="export-csv-bottom"><i class="ti ti-file-spreadsheet"></i>CSV ডাউনলোড</button>'+
+  '</div>';
+
+  return html;
+}
+
+function renderManageView(){
+  var month=getMonth();
+  var html='<div class="section-label">মানুষ ('+monthLabel(state.currentMonth)+')</div>';
+
+  month.people.forEach(function(p){
+    html+='<div class="manage-row">'+
+      '<input type="text" data-edit-person-name="'+p.id+'" value="'+escapeHtml(p.name)+'" placeholder="নাম" style="flex:1.3;"/>'+
+      '<input type="text" data-edit-person-panel="'+p.id+'" value="'+escapeHtml(p.panelId||'')+'" placeholder="আইডি" style="flex:1;"/>'+
+      '<div class="color-dot-pick">'+COLORS.slice(0,3).map(function(c){
+        return '<div class="color-dot'+(p.color===c.key?' sel':'')+'" style="background:'+c.hex+'" data-pick-color="'+p.id+'" data-color-key="'+c.key+'"></div>';
+      }).join('')+'</div>'+
+      '<button class="del-btn" data-del-person="'+p.id+'" aria-label="মুছুন"><i class="ti ti-trash"></i></button>'+
+    '</div>';
+  });
+  html+='<button class="add-btn" id="add-person-btn"><i class="ti ti-user-plus"></i>নতুন মানুষ যোগ করুন</button>';
+
+  html+='<div class="section-label">অন্যান্য কলাম</div>';
+  month.extras.forEach(function(ex){
+    html+='<div class="manage-row">'+
+      '<input type="text" data-edit-extra-name="'+ex.id+'" value="'+escapeHtml(ex.name)+'" placeholder="নাম" style="flex:1;"/>'+
+      '<button class="del-btn" data-del-extra="'+ex.id+'" aria-label="মুছুন"><i class="ti ti-trash"></i></button>'+
+    '</div>';
+  });
+  html+='<button class="add-btn" id="add-extra-btn"><i class="ti ti-plus"></i>নতুন কলাম যোগ করুন</button>';
+
+  html+='<div class="section-label">ডেটা</div>';
+  html+='<div class="export-row">'+
+    '<button class="pdf-btn" id="export-pdf-manage"><i class="ti ti-file-type-pdf"></i>PDF ডাউনলোড</button>'+
+    '<button class="export-btn" id="export-csv-manage"><i class="ti ti-file-spreadsheet"></i>CSV ডাউনলোড</button>'+
+  '</div>';
+
+  return html;
+}
+
+function emptyState(icon,title,sub){
+  return '<div class="empty-state"><i class="ti '+icon+'"></i><p style="font-weight:600;margin-bottom:4px;">'+title+'</p><p>'+sub+'</p></div>';
+}
+
+function renderDayDetailModal(){
+  if(!ui.detailDate) return '';
+  var month=getMonth();
+  var d=ui.detailDate;
+  var day=month.entries[d]||{};
+  var html='<div class="modal-backdrop" id="modal-backdrop"><div class="modal-sheet">'+
+    '<div class="modal-handle"></div>'+
+    '<div class="modal-head"><h3>'+fmtDateBn(d)+' • '+weekdayBn(d)+'বার</h3><button class="icon-btn" id="close-modal" aria-label="বন্ধ করুন"><i class="ti ti-x"></i></button></div>';
+
+  month.people.forEach(function(p){
+    var e=day[p.id]||{};
+    if(e.amt===undefined && e.ip===undefined) return;
+    var hex=colorHex(p.color);
+    html+='<div class="entry-card" style="--accent:'+hex+'">'+
+      '<div class="entry-head"><div class="entry-id">'+
+        '<div class="avatar" style="background:'+hex+'">'+escapeHtml(p.name.slice(0,2).toUpperCase())+'</div>'+
+        '<div class="entry-name">'+escapeHtml(p.name)+'</div>'+
+      '</div></div>'+
+      '<div class="entry-fields">'+
+        '<div class="field"><label>টাকা</label><input type="number" data-person="'+p.id+'" data-field="amt" value="'+(e.amt!==undefined?e.amt:'')+'"/></div>'+
+        '<div class="field"><label>ip</label><input type="number" data-person="'+p.id+'" data-field="ip" value="'+(e.ip!==undefined?e.ip:'')+'"/></div>'+
+      '</div></div>';
+  });
+  month.extras.forEach(function(ex){
+    var v=day[ex.id];
+    if(v===undefined) return;
+    html+='<div class="extra-card"><div class="name"><i class="ti '+(ex.icon||'ti-coin')+'"></i>'+escapeHtml(ex.name)+'</div>'+
+      '<input type="number" data-extra="'+ex.id+'" value="'+v+'"/></div>';
+  });
+
+  html+='</div></div>';
+  return html;
+}
+
+/* ---------------- MAIN RENDER ---------------- */
+
+function render(){
+  var app=document.getElementById('app');
+  if(!state.loaded){ app.innerHTML='<div class="empty-state"><p>লোড হচ্ছে...</p></div>'; return; }
+
+  var html='';
+  html+=renderHeader();
+  html+=renderMonthNav();
+  html+=renderTabs();
+
+  if(ui.view==='entry'){
+    html+=renderSummaryStrip();
+    html+='<div class="search-box"><i class="ti ti-search"></i><input type="text" id="search-input" placeholder="নাম খুঁজুন..." value="'+escapeHtml(ui.search)+'"/></div>';
+    html+=renderEntryView();
+  } else if(ui.view==='table'){
+    html+=renderTableView();
+  } else {
+    html+=renderManageView();
+  }
+
+  html+=renderDayDetailModal();
+
+  app.innerHTML=html;
+  attachHandlers();
+}
+
+function attachHandlers(){
+  var $=function(id){return document.getElementById(id);};
+  var $$=function(sel){return document.querySelectorAll(sel);};
+
+  if($('theme-toggle')) $('theme-toggle').onclick=function(){
+    state.theme=state.theme==='night'?'day':'night';
+    document.body.setAttribute('data-theme',state.theme==='night'?'night':'');
+    saveState();
+    render();
+  };
+  if($('prev-month')) $('prev-month').onclick=function(){switchMonth(-1);};
+  if($('next-month')) $('next-month').onclick=function(){switchMonth(1);};
+  if($('goto-today')) $('goto-today').onclick=function(){
+    ui.entryDate=todayISO();
+    var mk=monthKey(new Date());
+    if(mk!==state.currentMonth){state.currentMonth=mk;if(!state.months[mk])state.months[mk]=blankMonth();}
+    render();
+  };
+
+  $$('[data-view]').forEach(function(el){
+    el.onclick=function(){ ui.view=el.getAttribute('data-view'); ui.search=''; render(); };
+  });
+
+  if($('manage-btn')) $('manage-btn').onclick=function(){ ui.view='manage'; render(); };
+
+  if($('search-input')) {
+    $('search-input').oninput=function(e){ ui.search=e.target.value; render(); };
+    var si=$('search-input'); si.focus(); si.setSelectionRange(si.value.length,si.value.length);
+  }
+
+  if($('entry-date')) $('entry-date').onchange=function(e){
+    ui.entryDate=e.target.value;
+    var mk=monthKey(new Date(e.target.value));
+    if(mk!==state.currentMonth){ state.currentMonth=mk; if(!state.months[mk]) state.months[mk]=blankMonth(); }
+    render();
+  };
+
+  $$('[data-person]').forEach(function(inp){
+    inp.onchange=function(e){
+      var month=getMonth();
+      var personId=e.target.getAttribute('data-person');
+      var field=e.target.getAttribute('data-field');
+      var dateStr=ui.detailDate || ui.entryDate;
+      if(!month.entries[dateStr]) month.entries[dateStr]={};
+      if(!month.entries[dateStr][personId]) month.entries[dateStr][personId]={};
+      month.entries[dateStr][personId][field]=e.target.value;
+      saveState();
+      showToast('সেভ হয়েছে');
+      if(ui.detailDate) render();
+    };
+  });
+
+  $$('[data-extra]').forEach(function(inp){
+    inp.onchange=function(e){
+      var month=getMonth();
+      var extraId=e.target.getAttribute('data-extra');
+      var dateStr=ui.detailDate || ui.entryDate;
+      if(!month.entries[dateStr]) month.entries[dateStr]={};
+      month.entries[dateStr][extraId]=e.target.value;
+      saveState();
+      showToast('সেভ হয়েছে');
+      if(ui.detailDate) render();
+    };
+  });
+
+  $$('[data-edit-person-name]').forEach(function(inp){
+    inp.onchange=function(e){
+      var month=getMonth();
+      var p=month.people.find(function(x){return x.id===e.target.getAttribute('data-edit-person-name');});
+      if(p){ p.name=e.target.value; saveState(); }
+    };
+  });
+  $$('[data-edit-person-panel]').forEach(function(inp){
+    inp.onchange=function(e){
+      var month=getMonth();
+      var p=month.people.find(function(x){return x.id===e.target.getAttribute('data-edit-person-panel');});
+      if(p){ p.panelId=e.target.value; saveState(); }
+    };
+  });
+  $$('[data-edit-extra-name]').forEach(function(inp){
+    inp.onchange=function(e){
+      var month=getMonth();
+      var ex=month.extras.find(function(x){return x.id===e.target.getAttribute('data-edit-extra-name');});
+      if(ex){ ex.name=e.target.value; saveState(); }
+    };
+  });
+
+  $$('[data-pick-color]').forEach(function(dot){
+    dot.onclick=function(){
+      var month=getMonth();
+      var p=month.people.find(function(x){return x.id===dot.getAttribute('data-pick-color');});
+      if(p){ p.color=dot.getAttribute('data-color-key'); saveState(); render(); }
+    };
+  });
+
+  $$('[data-del-person]').forEach(function(btn){
+    btn.onclick=function(){
+      var month=getMonth();
+      month.people=month.people.filter(function(p){return p.id!==btn.getAttribute('data-del-person');});
+      saveState(); render();
+    };
+  });
+  $$('[data-del-extra]').forEach(function(btn){
+    btn.onclick=function(){
+      var month=getMonth();
+      month.extras=month.extras.filter(function(x){return x.id!==btn.getAttribute('data-del-extra');});
+      saveState(); render();
+    };
+  });
+
+  if($('add-person-btn')) $('add-person-btn').onclick=function(){
+    var month=getMonth();
+    var usedColors=month.people.map(function(p){return p.color;});
+    var nextColor=COLORS.find(function(c){return usedColors.indexOf(c.key)===-1;}) || COLORS[month.people.length%COLORS.length];
+    month.people.push({id:uid(),name:'নতুন',panelId:'',color:nextColor.key});
+    saveState(); render();
+  };
+  if($('add-extra-btn')) $('add-extra-btn').onclick=function(){
+    var month=getMonth();
+    month.extras.push({id:uid(),name:'নতুন কলাম',icon:'ti-coin'});
+    saveState(); render();
+  };
+
+  $$('[data-detail-date]').forEach(function(row){
+    row.onclick=function(){ ui.detailDate=row.getAttribute('data-detail-date'); render(); };
+  });
+  if($('close-modal')) $('close-modal').onclick=function(){ ui.detailDate=null; render(); };
+  if($('modal-backdrop')) $('modal-backdrop').onclick=function(e){ if(e.target.id==='modal-backdrop'){ ui.detailDate=null; render(); } };
+
+  ['export-csv-bottom','export-csv-manage'].forEach(function(id){
+    if($(id)) $(id).onclick=exportCsv;
+  });
+  ['export-pdf-top','export-pdf-bottom','export-pdf-manage'].forEach(function(id){
+    if($(id)) $(id).onclick=exportPdf;
+  });
+
+  startLiveClock();
+}
+
+var WEEKDAYS_BN=['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
+
+function startLiveClock(){
+  clearInterval(startLiveClock._t);
+  function tick(){
+    var dEl=document.getElementById('lc-date-text');
+    var tEl=document.getElementById('lc-time-text');
+    if(!dEl||!tEl) { clearInterval(startLiveClock._t); return; }
+    var now=new Date();
+    var dateStr=toBn(now.getDate())+' '+BN_MONTHS[now.getMonth()]+' '+toBn(now.getFullYear())+', '+WEEKDAYS_BN[now.getDay()];
+    var h=now.getHours();
+    var ampm=h>=12?'PM':'AM';
+    var h12=h%12; if(h12===0) h12=12;
+    var timeStr=toBn(h12)+':'+toBn(String(now.getMinutes()).padStart(2,'0'))+':'+toBn(String(now.getSeconds()).padStart(2,'0'))+' '+ampm;
+    dEl.textContent=dateStr;
+    tEl.textContent=timeStr;
+  }
+  tick();
+  startLiveClock._t=setInterval(tick,1000);
+}
+
+function exportCsv(){
+  var month=getMonth();
+  var dates=Object.keys(month.entries).filter(function(d){return entryCountForDate(month,d)>0;}).sort();
+  if(dates.length===0){ showToast('এক্সপোর্ট করার মতো ডেটা নেই'); return; }
+
+  var header=['Date'];
+  month.people.forEach(function(p){ header.push(p.name+' (taka)'); header.push(p.name+' (ip)'); });
+  month.extras.forEach(function(ex){ header.push(ex.name); });
+
+  var rows=[header];
+  dates.forEach(function(d){
+    var day=month.entries[d];
+    var row=[d];
+    month.people.forEach(function(p){
+      var e=day[p.id]||{};
+      row.push(e.amt!==undefined?e.amt:'');
+      row.push(e.ip!==undefined?e.ip:'');
+    });
+    month.extras.forEach(function(ex){ row.push(day[ex.id]!==undefined?day[ex.id]:''); });
+    rows.push(row);
+  });
+
+  var totals=monthTotals(month);
+  var totalRow=['Total'];
+  month.people.forEach(function(p){ totalRow.push(totals[p.id]); totalRow.push(''); });
+  month.extras.forEach(function(ex){ totalRow.push(totals[ex.id]); });
+  rows.push(totalRow);
+
+  var csv=Papa.unparse(rows);
+  var blob=new Blob(["\uFEFF"+csv],{type:'text/csv;charset=utf-8;'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  a.href=url;
+  a.download='panel-khata-'+state.currentMonth+'.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('CSV ডাউনলোড হয়েছে');
+}
+
+function exportPdf(){
+  var month=getMonth();
+  var dates=Object.keys(month.entries).filter(function(d){return entryCountForDate(month,d)>0;}).sort();
+  if(dates.length===0){ showToast('এক্সপোর্ট করার মতো ডেটা নেই'); return; }
+
+  showToast('PDF তৈরি হচ্ছে...');
+
+  var totals=monthTotals(month);
+  var grand=grandTotal(month);
+
+  var existing=document.getElementById('pdf-render-area');
+  if(existing) existing.remove();
+
+  var area=document.createElement('div');
+  area.id='pdf-render-area';
+
+  var html='<h2>প্যানেল খাতা</h2>';
+  html+='<div class="pdf-sub">'+monthLabel(state.currentMonth)+' • সর্বমোট ৳'+fmtNum(grand)+' • তৈরি হয়েছে '+fmtDateBn(todayISO())+'</div>';
+
+  html+='<table><thead><tr><th class="name-col">তারিখ</th>';
+  month.people.forEach(function(p){ html+='<th colspan="2" style="text-align:center;">'+escapeHtml(p.name)+'</th>'; });
+  month.extras.forEach(function(ex){ html+='<th style="text-align:center;">'+escapeHtml(ex.name)+'</th>'; });
+  html+='</tr><tr><th class="name-col"></th>';
+  month.people.forEach(function(){ html+='<th>টাকা</th><th>ip</th>'; });
+  month.extras.forEach(function(){ html+='<th></th>'; });
+  html+='</tr></thead><tbody>';
+
+  dates.forEach(function(d){
+    var day=month.entries[d];
+    html+='<tr><td class="name-col">'+fmtDateBn(d)+'</td>';
+    month.people.forEach(function(p){
+      var e=day[p.id]||{};
+      html+='<td class="amt-col">'+(e.amt!==undefined && e.amt!==''?fmtNum(e.amt):'—')+'</td>'+
+            '<td class="amt-col">'+(e.ip!==undefined && e.ip!==''?fmtNum(e.ip):'')+'</td>';
+    });
+    month.extras.forEach(function(ex){
+      var v=day[ex.id];
+      html+='<td class="amt-col">'+(v!==undefined && v!==''?fmtNum(v):'—')+'</td>';
+    });
+    html+='</tr>';
+  });
+
+  html+='</tbody><tfoot><tr><td class="name-col">মোট</td>';
+  month.people.forEach(function(p){ html+='<td colspan="2" class="amt-col">'+fmtNum(totals[p.id])+'</td>'; });
+  month.extras.forEach(function(ex){ html+='<td class="amt-col">'+fmtNum(totals[ex.id])+'</td>'; });
+  html+='</tr></tfoot></table>';
+
+  area.innerHTML=html;
+  document.body.appendChild(area);
+
+  setTimeout(function(){
+    html2canvas(area,{scale:2,backgroundColor:'#fbf8f0'}).then(function(canvas){
+      var imgData=canvas.toDataURL('image/png');
+      var jsPDFCtor=window.jspdf.jsPDF;
+      var pxToMm=0.264583;
+      var pageWmm=canvas.width*pxToMm/2;
+      var pageHmm=canvas.height*pxToMm/2;
+      var orientation=pageWmm>pageHmm?'l':'p';
+      var pdf=new jsPDFCtor({orientation:orientation,unit:'mm',format:[pageWmm,pageHmm]});
+      pdf.addImage(imgData,'PNG',0,0,pageWmm,pageHmm);
+      pdf.save('panel-khata-'+state.currentMonth+'.pdf');
+      area.remove();
+      showToast('PDF ডাউনলোড হয়েছে');
+    }).catch(function(err){
+      console.error(err);
+      area.remove();
+      showToast('PDF তৈরি করা যায়নি');
+    });
+  },60);
+}
+
+loadState();
+})();
+</script>
+</body>
+</html>
